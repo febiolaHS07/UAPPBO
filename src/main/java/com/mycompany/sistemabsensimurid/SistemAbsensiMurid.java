@@ -5,44 +5,13 @@ import java.util.InputMismatchException;
 
 public class SistemAbsensiMurid {
     public static void main(String[] args) {
-    SistemAbsensi sistem = new SistemAbsensi("SMA Negeri 10");
+    SistemAbsensi sistem = new SistemAbsensi("Sistem Absensi Murid");
 
-// Deserialization saat program pertama dijalankan
-if (new File("data_absensi.dat").exists()) {
-
-    if (!sistem.muatDataDariFile()) {
-        return;
+    if (new File("data_absensi.dat").exists()) {
+        if (!sistem.muatDataDariFile()) {
+            return;
+        }
     }
-
-} else {
-
-    // Data awal jika file belum tersedia
-    try {
-
-        sistem.tambahSiswa(new SiswaReguler(
-                "Andi Pratama", 1001, 14, "Struktur Data"));
-
-        sistem.tambahSiswa(new SiswaBeasiswa(
-                "Siti Rahma", 1002, 13, "Matematika Diskrit"));
-
-        sistem.tambahSiswa(new SiswaInternational(
-                "John Smith", 1003, 10, "Elektronika Digital"));
-
-        sistem.tambahSiswa(new SiswaBeasiswa(
-                "Budi Santoso", 1004, 16, "Pemrograman Java"));
-
-        sistem.tambahSiswa(new SiswaReguler(
-                "Dewi Lestari", 1005, 9, "Basis Data"));
-
-        sistem.tambahGuru(new Guru("G001", "Pak Budi"));
-        sistem.tambahGuru(new Guru("G002", "Bu Siti"));
-        sistem.tambahGuru(new Guru("G003", "Pak Andi"));
-
-    } catch (DataTidakValidException e) {
-        System.out.println(e.getMessage());
-        return;
-    }
-}
 
 sistem.bukaSistem();
         Scanner scanner = new Scanner(System.in);
@@ -87,7 +56,7 @@ sistem.bukaSistem();
                             SistemAbsensi.tampilkanSiswa(sistem.cariSiswa(scanner.nextLine()));
                         } else if (mode == 2) {
                             System.out.print("NIM: ");
-                            int nim = scanner.nextInt();
+                            long nim = scanner.nextLong();
                             scanner.nextLine();
                             SistemAbsensi.tampilkanSiswa(sistem.cariSiswa(nim));
                         } else {
@@ -96,7 +65,7 @@ sistem.bukaSistem();
                         break;
                     case 5:
                         System.out.print("NIM: ");
-                        int nim = scanner.nextInt();
+                        long nim = scanner.nextLong();
                         scanner.nextLine();
                         SistemAbsensi.tampilkanSiswa(sistem.cariDiMap(nim));
                         break;
@@ -122,7 +91,7 @@ sistem.bukaSistem();
                         System.out.print("ID guru: ");
                         Guru guru = sistem.cariGuru(scanner.nextLine().trim().toUpperCase());
                         System.out.print("NIM siswa: ");
-                        int nimSiswa = scanner.nextInt();
+                        long nimSiswa = scanner.nextLong();
                         scanner.nextLine();
                         Siswa siswa = sistem.cariSiswa(nimSiswa);
                         System.out.print("Status (Hadir/Izin/Sakit/Alpa): ");

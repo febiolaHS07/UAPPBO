@@ -9,7 +9,7 @@ public class SistemAbsensi {
     private final RekapAbsensi rekapAbsensi;
     private final ArrayList<Siswa> daftarSiswa;
     private final HashMap<String, Guru> dataGuru;
-    private final HashMap<Integer, Siswa> mapSiswa;
+    private final HashMap<Long, Siswa> mapSiswa;
 
     public SistemAbsensi(String namaSekolah) {
         this.namaSekolah = namaSekolah;
@@ -64,7 +64,7 @@ public boolean muatDataDariFile() {
 
         int jumlahTransaksi = input.readInt();
 
-        HashMap<Integer, Siswa> indeksSiswa = new HashMap<>();
+        HashMap<Long, Siswa> indeksSiswa = new HashMap<>();
 
         for (Siswa siswa : siswaSimpan) {
             indeksSiswa.put(siswa.getNim(), siswa);
@@ -120,6 +120,93 @@ public void bacaLogTransaksi() {
 
     }
 }
+public String getNamaSekolah() {
+    return namaSekolah;
+}
+
+public int getJumlahSiswa() {
+    return daftarSiswa.size();
+}
+
+public int getJumlahGuru() {
+    return dataGuru.size();
+}
+
+public int getJumlahTransaksi() {
+    return rekapAbsensi.getJumlahAbsensi();
+}
+
+public String getSemuaSiswaTeks() {
+    return cariSiswaLiveTeks("");
+}
+
+public String cariSiswaLiveTeks(String kataKunci) {
+
+    StringBuilder hasil = new StringBuilder();
+    String kunci = kataKunci.trim().toLowerCase();
+
+    int nomor = 1;
+
+    for (Siswa siswa : daftarSiswa) {
+
+        if (siswa.getNama().toLowerCase().contains(kunci)
+                || String.valueOf(siswa.getNim()).contains(kunci)) {
+
+            hasil.append(nomor++)
+                    .append(". ")
+                    .append(siswa.getInfoTeks())
+                    .append("\n");
+        }
+    }
+
+    if (hasil.length() == 0) {
+        return "Data siswa tidak ditemukan.";
+    }
+
+    return hasil.toString();
+}
+
+public String getSemuaGuruTeks() {
+
+    StringBuilder hasil = new StringBuilder();
+
+    for (Guru guru : dataGuru.values()) {
+
+        hasil.append(guru.getIdGuru())
+                .append(" - ")
+                .append(guru.getNama())
+                .append("\n");
+    }
+
+    if (hasil.length() == 0) {
+        return "Belum ada data guru.";
+    }
+
+    return hasil.toString();
+}
+
+public String getLogTransaksiTeks() {
+
+    File fileLog = new File("log_transaksi.txt");
+
+    if (!fileLog.exists()) {
+        return "Belum ada riwayat transaksi.";
+    }
+
+    StringBuilder hasil = new StringBuilder();
+
+    try (Scanner pembaca = new Scanner(fileLog)) {
+
+        while (pembaca.hasNextLine()) {
+            hasil.append(pembaca.nextLine()).append("\n");
+        }
+
+    } catch (IOException e) {
+        return "Gagal membaca log: " + e.getMessage();
+    }
+
+    return hasil.toString();
+}
 
     public void bukaSistem() {
         System.out.println("=== SISTEM ABSENSI AKADEMIK ===");
@@ -174,14 +261,14 @@ public void bacaLogTransaksi() {
         throw new DataTidakDitemukanException("Nama siswa tidak ditemukan: " + nama);
     }
 
-    public Siswa cariSiswa(int nim) throws DataTidakDitemukanException {
+    public Siswa cariSiswa(long nim) throws DataTidakDitemukanException {
         for (Siswa siswa : daftarSiswa) {
             if (siswa.getNim() == nim) return siswa;
         }
         throw new DataTidakDitemukanException("NIM tidak ditemukan: " + nim);
     }
 
-    public Siswa cariDiMap(int nim) throws DataTidakDitemukanException {
+    public Siswa cariDiMap(long nim) throws DataTidakDitemukanException {
         Siswa siswa = mapSiswa.get(nim);
         if (siswa == null) throw new DataTidakDitemukanException("NIM tidak ditemukan: " + nim);
         return siswa;
@@ -189,7 +276,7 @@ public void bacaLogTransaksi() {
 
     public void tampilkanSemuaMap() {
         System.out.println("\n=== DATA SISWA (HashMap / NIM) ===");
-        for (Integer nim : mapSiswa.keySet()) {
+        for (Long nim : mapSiswa.keySet()) {
             System.out.print("Key " + nim + " -> ");
             tampilkanSiswa(mapSiswa.get(nim));
         }
@@ -249,7 +336,7 @@ public void bacaLogTransaksi() {
         }
 
         System.out.print("Masukkan NIM         : ");
-        int nim = scanner.nextInt();
+        long nim = scanner.nextLong();
         scanner.nextLine();
         if (nim <= 0) {
             throw new DataTidakValidException("NIM harus berupa angka positif!");

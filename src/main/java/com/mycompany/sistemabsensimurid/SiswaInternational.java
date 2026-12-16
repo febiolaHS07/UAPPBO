@@ -11,7 +11,7 @@ package com.mycompany.sistemabsensimurid;
 public class SiswaInternational extends Siswa implements Peringatan {
     private String mataKuliah;
 
-    public SiswaInternational(String nama, int nim, int jumlahHadir, String mataKuliah) {
+    public SiswaInternational(String nama, long nim, int jumlahHadir, String mataKuliah) {
         super(nama, nim, jumlahHadir);
         this.mataKuliah = mataKuliah;
     }
@@ -42,4 +42,9 @@ public class SiswaInternational extends Siswa implements Peringatan {
             System.out.println("   -> [Peringatan] " + getNama() + ", kehadiran aman. Tidak ada peringatan untuk saat ini.");
         }
     }
+    @Override
+public String getInfoTeks() {
+    return super.getInfoTeks()
+            + " | Mata Kuliah: " + mataKuliah;
+}
 }

@@ -12,7 +12,7 @@ package com.mycompany.sistemabsensimurid;
 public class SiswaReguler extends Siswa implements Pelaporan {
     private String mataKuliah;
 
-    public SiswaReguler(String nama, int nim, int jumlahHadir, String mataKuliah) {
+    public SiswaReguler(String nama, long nim, int jumlahHadir, String mataKuliah) {
         super(nama, nim, jumlahHadir);
         this.mataKuliah = mataKuliah;
     }
@@ -39,4 +39,9 @@ public class SiswaReguler extends Siswa implements Pelaporan {
         System.out.println("   -> [Laporan] Laporan kehadiran reguler " + getNama() + " untuk mata kuliah "
                 + mataKuliah + " dicetak: " + getJumlahHadir() + " dari " + TOTAL_PERTEMUAN + " pertemuan.");
     }
+    @Override
+public String getInfoTeks() {
+    return super.getInfoTeks()
+            + " | Mata Kuliah: " + mataKuliah;
+}
 }
