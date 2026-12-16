@@ -1,29 +1,50 @@
-package com.mycompany.sistemabsensimurid;
+package com.mycompany.sistemabsensimurid.model;
+import com.mycompany.sistemabsensimurid.SistemAbsensiMurid;
+import com.mycompany.sistemabsensimurid.model.Guru;
+import com.mycompany.sistemabsensimurid.model.SiswaInternational;
+import com.mycompany.sistemabsensimurid.model.SiswaBeasiswa;
+import com.mycompany.sistemabsensimurid.model.SiswaReguler;
+import com.mycompany.sistemabsensimurid.model.Siswa;
 import java.io.*;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Scanner;
+import java.util.List;
+import java.util.Collections;
+import java.time.LocalDate;
 
 public class SistemAbsensi {
+    public static final String FILE_DATA = "data_absensi.dat";
+    public static final String FILE_LOG = "log_transaksi.txt";
+    private final String lokasiFileData;
     private final String namaSekolah;
     private final RekapAbsensi rekapAbsensi;
     private final ArrayList<Siswa> daftarSiswa;
     private final HashMap<String, Guru> dataGuru;
     private final HashMap<Long, Siswa> mapSiswa;
+    
 
     public SistemAbsensi(String namaSekolah) {
-        this.namaSekolah = namaSekolah;
-        // Composition: komponen dibuat oleh class induk.
-        this.rekapAbsensi = new RekapAbsensi();
-        this.daftarSiswa = new ArrayList<>();
-        this.dataGuru = new HashMap<>();
-        this.mapSiswa = new HashMap<>();
-    }
+    this(namaSekolah, FILE_DATA);
+}
+    public SistemAbsensi(String namaSekolah, String lokasiFileData) {
+
+    this.namaSekolah = namaSekolah;
+    this.lokasiFileData = lokasiFileData;
+
+    this.rekapAbsensi = new RekapAbsensi();
+    this.daftarSiswa = new ArrayList<>();
+    this.dataGuru = new HashMap<>();
+    this.mapSiswa = new HashMap<>();
+}
+    public boolean adaFileData() {
+    return new File(lokasiFileData).exists();
+}
     
     public boolean simpanDataKeFile() {
 
     try (FileOutputStream file =
-            new FileOutputStream("data_absensi.dat");
+            new FileOutputStream(lokasiFileData);
 
          ObjectOutputStream output =
             new ObjectOutputStream(file)) {
@@ -44,7 +65,7 @@ public class SistemAbsensi {
     @SuppressWarnings("unchecked")
 public boolean muatDataDariFile() {
 
-    File file = new File("data_absensi.dat");
+    File file = new File(lokasiFileData);
 
     if (!file.exists()) {
         System.out.println("File data belum tersedia.");
@@ -101,7 +122,7 @@ public void bacaLogTransaksi() {
 
     System.out.println("\n=== RIWAYAT TRANSAKSI ABSENSI ===");
 
-    File fileLog = new File("log_transaksi.txt");
+    File fileLog = new File(FILE_LOG);
 
     if (!fileLog.exists()) {
         System.out.println("Belum ada riwayat transaksi.");
@@ -140,8 +161,93 @@ public boolean isNpmTerdaftar(long npm) {
     return mapSiswa.containsKey(npm);
 }
 
-public ArrayList<Siswa> getDaftarSiswaGUI() {
-    return new ArrayList<>(daftarSiswa);
+/**
+ * Mendaftarkan siswa berdasarkan data masukan pengguna.
+ *
+ * @param jenis jenis siswa
+ * @param nama nama lengkap siswa
+ * @param npm nomor pokok mahasiswa
+ * @param hadir jumlah kehadiran
+ * @param mataKuliah mata kuliah siswa
+ * @param tanggal tanggal pendaftaran
+ * @param catatan catatan tambahan
+ * @return objek siswa yang berhasil didaftarkan
+ * @throws DataTidakValidException jika data tidak valid
+ */
+public Siswa daftarkanSiswa(
+        String jenis, String nama, long npm,
+        int hadir, String mataKuliah,
+        LocalDate tanggal, String catatan)
+        throws DataTidakValidException {
+
+    if (nama == null || nama.trim().length() < 3) {
+        throw new DataTidakValidException(
+                "Nama minimal 3 karakter.");
+    }
+
+    if (!String.valueOf(npm).matches("[1-9][0-9]{9}")) {
+        throw new DataTidakValidException(
+                "NPM harus 10 digit angka.");
+    }
+
+    if (isNpmTerdaftar(npm)) {
+        throw new DataTidakValidException(
+                "NPM sudah terdaftar.");
+    }
+
+    if (hadir < 0 || hadir > Siswa.TOTAL_PERTEMUAN) {
+        throw new DataTidakValidException(
+                "Jumlah hadir harus antara 0-16.");
+    }
+
+    if (mataKuliah == null || mataKuliah.isBlank()) {
+        throw new DataTidakValidException(
+                "Mata kuliah wajib diisi.");
+    }
+
+    if (tanggal == null || tanggal.isAfter(LocalDate.now())) {
+        throw new DataTidakValidException(
+                "Tanggal daftar tidak valid.");
+    }
+
+    if (jenis == null) {
+        throw new DataTidakValidException(
+                "Jenis siswa wajib dipilih.");
+    }
+
+    Siswa siswa;
+
+    switch (jenis) {
+        case "Reguler":
+            siswa = new SiswaReguler(
+                    nama.trim(), npm, hadir, mataKuliah.trim());
+            break;
+
+        case "Beasiswa":
+            siswa = new SiswaBeasiswa(
+                    nama.trim(), npm, hadir, mataKuliah.trim());
+            break;
+
+        case "Internasional":
+            siswa = new SiswaInternational(
+                    nama.trim(), npm, hadir, mataKuliah.trim());
+            break;
+
+        default:
+            throw new DataTidakValidException(
+                    "Jenis siswa tidak valid.");
+    }
+
+    siswa.setTanggalDaftar(tanggal);
+    siswa.setCatatan(catatan);
+
+    tambahSiswa(siswa);
+
+    return siswa;
+}
+public List<Siswa> getDaftarSiswaGUI() {
+    return Collections.unmodifiableList(
+            new ArrayList<>(daftarSiswa));
 }
 
 public String getSemuaSiswaTeks() {
@@ -376,4 +482,23 @@ public String getLogTransaksiTeks() {
     public static void main(String[] args) {
         SistemAbsensiMurid.main(args);
     }
+    public String prosesTransaksi(
+        String kodeGuru, long npm, String status)
+        throws DataTidakDitemukanException,
+               DataTidakValidException {
+
+    Guru guru = cariGuru(kodeGuru);
+    Siswa siswa = cariSiswa(npm);
+
+    TransaksiAbsensi.prosesAbsensi(
+            guru, siswa, status);
+
+    catatAbsensi();
+
+    return "Guru: " + guru.getNama()
+            + "\nSiswa: " + siswa.getNama()
+            + "\nStatus: " + status
+            + "\nJumlah hadir: "
+            + siswa.getJumlahHadir();
+}
 }

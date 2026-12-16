@@ -1,5 +1,7 @@
-package com.mycompany.sistemabsensimurid;
+package com.mycompany.sistemabsensimurid.model;
 
+import com.mycompany.sistemabsensimurid.model.Guru;
+import com.mycompany.sistemabsensimurid.model.Siswa;
 import java.io.FileWriter;
 import java.io.IOException;
 
@@ -34,7 +36,7 @@ public class TransaksiAbsensi {
         }
 
         try (FileWriter penulis =
-                new FileWriter("log_transaksi.txt", true)) {
+                new FileWriter(SistemAbsensi.FILE_LOG, true)) {
 
             penulis.write(
                     "Guru: " + guru.getNama()

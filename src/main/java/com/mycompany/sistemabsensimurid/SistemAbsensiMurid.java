@@ -1,4 +1,11 @@
 package com.mycompany.sistemabsensimurid;
+import com.mycompany.sistemabsensimurid.model.DataTidakDitemukanException;
+import com.mycompany.sistemabsensimurid.model.DataTidakValidException;
+import com.mycompany.sistemabsensimurid.model.TransaksiAbsensi;
+import com.mycompany.sistemabsensimurid.model.SistemAbsensi;
+import com.mycompany.sistemabsensimurid.model.Guru;
+import com.mycompany.sistemabsensimurid.model.Siswa;
+import com.mycompany.sistemabsensimurid.model.*;
 import java.io.File;
 import java.util.Scanner;
 import java.util.InputMismatchException;
@@ -7,7 +14,7 @@ public class SistemAbsensiMurid {
     public static void main(String[] args) {
     SistemAbsensi sistem = new SistemAbsensi("Sistem Absensi Murid");
 
-    if (new File("data_absensi.dat").exists()) {
+    if (sistem.adaFileData()) {
         if (!sistem.muatDataDariFile()) {
             return;
         }

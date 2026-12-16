@@ -1,5 +1,8 @@
 package com.mycompany.sistemabsensimurid;
 
+import com.mycompany.sistemabsensimurid.model.*;
+import com.mycompany.sistemabsensimurid.controller.DashboardController;
+import com.mycompany.sistemabsensimurid.util.DialogHelper;
 import java.io.File;
 import java.io.IOException;
 
@@ -32,7 +35,7 @@ public class AbsensiGUI extends Application {
                 "Sistem Absensi Murid");
 
         // Memuat data lama
-        if (new File("data_absensi.dat").exists()) {
+        if (sistem.adaFileData()) {
 
             if (!sistem.muatDataDariFile()) {
 
@@ -226,8 +229,8 @@ public class AbsensiGUI extends Application {
         try {
 
             FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource(
-                            "DashboardView.fxml"));
+            getClass().getResource(
+            "/com/mycompany/sistemabsensimurid/view/DashboardView.fxml"));
 
             Parent root = loader.load();
 

@@ -1,4 +1,4 @@
-package com.mycompany.sistemabsensimurid;
+package com.mycompany.sistemabsensimurid.model;
 
 public class DataTidakDitemukanException extends Exception {
 

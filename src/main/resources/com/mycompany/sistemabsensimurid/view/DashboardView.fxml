@@ -5,7 +5,7 @@
 
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.mycompany.sistemabsensimurid.DashboardController"
+            fx:controller="com.mycompany.sistemabsensimurid.controller.DashboardController"
             prefWidth="1000" prefHeight="680">
 
     <top>

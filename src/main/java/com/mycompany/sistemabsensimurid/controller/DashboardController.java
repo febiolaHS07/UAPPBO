@@ -1,5 +1,15 @@
-package com.mycompany.sistemabsensimurid;
-
+package com.mycompany.sistemabsensimurid.controller;
+import com.mycompany.sistemabsensimurid.model.*;
+import com.mycompany.sistemabsensimurid.util.DialogHelper;
+import com.mycompany.sistemabsensimurid.model.DataTidakDitemukanException;
+import com.mycompany.sistemabsensimurid.model.DataTidakValidException;
+import com.mycompany.sistemabsensimurid.model.TransaksiAbsensi;
+import com.mycompany.sistemabsensimurid.model.SistemAbsensi;
+import com.mycompany.sistemabsensimurid.model.Guru;
+import com.mycompany.sistemabsensimurid.model.SiswaInternational;
+import com.mycompany.sistemabsensimurid.model.SiswaBeasiswa;
+import com.mycompany.sistemabsensimurid.model.SiswaReguler;
+import com.mycompany.sistemabsensimurid.model.Siswa;
 import java.time.LocalDate;
 import java.util.Optional;
 
@@ -108,174 +118,119 @@ public class DashboardController {
             status.setText("Form berhasil dikosongkan.");
         }
     }
+    private boolean validasiFormSiswa() {
 
-    // ==========================
-    // VALIDASI INPUT SISWA
-    // ==========================
+    bersihkanError();
 
-    private void tambahSiswa() {
-
-        bersihkanError();
-
-        String n = nama.getText().trim();
-        String nomor = npm.getText().trim();
-        String mk = mataKuliah.getText().trim();
-
-        // 1. Validasi pilihan ComboBox
-        if (jenis.getValue() == null) {
-
-            tolak(jenis, "Jenis siswa wajib dipilih.");
-            return;
-        }
-
-        // 2. Validasi kolom kosong
-        if (n.isEmpty()) {
-
-            tolak(nama, "Nama wajib diisi.");
-            return;
-        }
-
-        // 3. Validasi panjang nama
-        if (n.length() < 3) {
-
-            tolak(nama, "Nama minimal 3 karakter.");
-            return;
-        }
-
-        // 4. Validasi format NPM menggunakan Regex
-        if (!nomor.matches("[1-9][0-9]{9}")) {
-
-            tolak(npm, "NPM harus 10 digit angka dan tidak diawali 0.");
-            return;
-        }
-
-        if (mk.isEmpty()) {
-
-            tolak(mataKuliah, "Mata kuliah wajib diisi.");
-            return;
-        }
-
-        // 5. Validasi DatePicker
-        if (tanggalDaftar.getValue() == null) {
-
-            tolak(tanggalDaftar,
-                    "Tanggal daftar wajib dipilih.");
-            return;
-        }
-
-        if (tanggalDaftar.getValue()
-                .isAfter(LocalDate.now())) {
-
-            tolak(tanggalDaftar,
-                    "Tanggal daftar tidak boleh melebihi hari ini.");
-            return;
-        }
-
-        // 6. Validasi CheckBox
-        if (!konfirmasiData.isSelected()) {
-
-            tolak(konfirmasiData,
-                    "Centang konfirmasi kebenaran data.");
-            return;
-        }
-
-        // ==========================
-        // ERROR HANDLING
-        // ==========================
-
-        try {
-
-            long nomorNpm = Long.parseLong(nomor);
-
-            // 7. Validasi duplikasi NPM
-            if (sistem.isNpmTerdaftar(nomorNpm)) {
-
-                tolak(npm, "NPM sudah terdaftar.");
-                return;
-            }
-
-            int jumlah = Integer.parseInt(
-                    hadir.getText().trim());
-
-            // 8. Validasi rentang angka
-            if (jumlah < 0
-                    || jumlah > Siswa.TOTAL_PERTEMUAN) {
-
-                tolak(hadir,
-                        "Jumlah hadir harus antara 0-16.");
-                return;
-            }
-
-            Siswa siswa;
-
-            if (jenis.getValue().equals("Reguler")) {
-
-                siswa = new SiswaReguler(
-                        n, nomorNpm, jumlah, mk);
-
-            } else if (jenis.getValue().equals("Beasiswa")) {
-
-                siswa = new SiswaBeasiswa(
-                        n, nomorNpm, jumlah, mk);
-
-            } else {
-
-                siswa = new SiswaInternational(
-                        n, nomorNpm, jumlah, mk);
-            }
-
-            siswa.setTanggalDaftar(
-                    tanggalDaftar.getValue());
-
-            siswa.setCatatan(
-                    catatan.getText().trim());
-
-            sistem.tambahSiswa(siswa);
-
-            resetForm();
-            pencarian.clear();
-            refresh();
-
-            status.setText(
-                    "Siswa berhasil ditambahkan: " + n);
-
-            DialogHelper.tampilkanAlert(
-                    AlertType.INFORMATION,
-                    "Berhasil",
-                    "Data siswa berhasil ditambahkan.");
-
-        } catch (NumberFormatException e) {
-
-            hadir.setStyle("-fx-border-color: red;");
-
-            errorSiswa.setText(
-                    "Jumlah hadir harus berupa angka.");
-
-            status.setText("Kesalahan tipe data.");
-
-            DialogHelper.tampilkanAlert(
-                    AlertType.ERROR,
-                    "Kesalahan Input",
-                    "Jumlah hadir harus berupa angka bulat.");
-
-        } catch (DataTidakValidException e) {
-
-            DialogHelper.tampilkanAlert(
-                    AlertType.ERROR,
-                    "Data Tidak Valid",
-                    e.getMessage());
-
-        } catch (Exception e) {
-
-            DialogHelper.tampilkanAlert(
-                    AlertType.ERROR,
-                    "Kesalahan Sistem",
-                    "Terjadi kesalahan: " + e.getMessage());
-
-            e.printStackTrace();
-        }
+    if (jenis.getValue() == null) {
+        tolak(jenis, "Jenis siswa wajib dipilih.");
+        return false;
     }
 
+    if (nama.getText().trim().length() < 3) {
+        tolak(nama, "Nama minimal 3 karakter.");
+        return false;
+    }
+
+    if (!npm.getText().trim().matches("[1-9][0-9]{9}")) {
+        tolak(npm, "NPM harus 10 digit angka.");
+        return false;
+    }
+
+    if (hadir.getText().trim().isEmpty()) {
+        tolak(hadir, "Jumlah hadir wajib diisi.");
+        return false;
+    }
+
+    if (mataKuliah.getText().trim().isEmpty()) {
+        tolak(mataKuliah, "Mata kuliah wajib diisi.");
+        return false;
+    }
+
+    if (tanggalDaftar.getValue() == null) {
+        tolak(tanggalDaftar, "Tanggal wajib dipilih.");
+        return false;
+    }
+
+    if (!konfirmasiData.isSelected()) {
+        tolak(konfirmasiData,
+                "Centang konfirmasi kebenaran data.");
+        return false;
+    }
+
+    return true;
+}
+
+private void tambahSiswa() {
+
+    if (!validasiFormSiswa()) {
+        return;
+    }
+
+    try {
+
+        long nomorNpm = Long.parseLong(
+                npm.getText().trim());
+
+        int jumlah = Integer.parseInt(
+                hadir.getText().trim());
+
+        // Mengirim data ke Model
+        Siswa siswa = sistem.daftarkanSiswa(
+                jenis.getValue(),
+                nama.getText().trim(),
+                nomorNpm,
+                jumlah,
+                mataKuliah.getText().trim(),
+                tanggalDaftar.getValue(),
+                catatan.getText().trim());
+
+        resetForm();
+        pencarian.clear();
+        refresh();
+
+        status.setText(
+                "Siswa berhasil ditambahkan: "
+                + siswa.getNama());
+
+        DialogHelper.tampilkanAlert(
+                AlertType.INFORMATION,
+                "Berhasil",
+                "Data siswa berhasil ditambahkan.");
+
+    } catch (NumberFormatException e) {
+
+        hadir.setStyle("-fx-border-color: red;");
+
+        errorSiswa.setText(
+                "Jumlah hadir harus berupa angka.");
+
+        DialogHelper.tampilkanAlert(
+                AlertType.ERROR,
+                "Kesalahan Input",
+                "Jumlah hadir harus berupa angka bulat.");
+
+    } catch (DataTidakValidException e) {
+
+        errorSiswa.setText(e.getMessage());
+
+        status.setText("Validasi gagal.");
+
+        DialogHelper.tampilkanAlert(
+                AlertType.WARNING,
+                "Data Tidak Valid",
+                e.getMessage());
+
+    } catch (Exception e) {
+
+        DialogHelper.tampilkanAlert(
+                AlertType.ERROR,
+                "Kesalahan Sistem",
+                "Terjadi kesalahan: " + e.getMessage());
+
+        e.printStackTrace();
+    }
+}
     // ==========================
     // KEY EVENT
     // ==========================
@@ -427,67 +382,56 @@ public class DashboardController {
     // ==========================
 
     @FXML
-    private void handleAbsensi(ActionEvent event) {
+private void handleAbsensi(ActionEvent event) {
 
-        String kode = guruAbsen.getText()
-                .trim().toUpperCase();
+    String kode = guruAbsen.getText()
+            .trim().toUpperCase();
 
-        String nomor = siswaAbsen.getText().trim();
+    String nomor = siswaAbsen.getText().trim();
 
-        if (kode.isEmpty() || nomor.isEmpty()
-                || statusAbsen.getValue() == null) {
+    if (kode.isEmpty() || nomor.isEmpty()
+            || statusAbsen.getValue() == null) {
 
-            DialogHelper.tampilkanAlert(
-                    AlertType.WARNING,
-                    "Data Belum Lengkap",
-                    "Lengkapi seluruh input absensi.");
+        DialogHelper.tampilkanAlert(
+                AlertType.WARNING,
+                "Data Belum Lengkap",
+                "Lengkapi seluruh input absensi.");
 
-            return;
-        }
-
-        try {
-
-            Guru guru = sistem.cariGuru(kode);
-
-            Siswa siswa = sistem.cariSiswa(
-                    Long.parseLong(nomor));
-
-            TransaksiAbsensi.prosesAbsensi(
-                    guru, siswa, statusAbsen.getValue());
-
-            sistem.catatAbsensi();
-
-            refresh();
-
-            status.setText(
-                    "Absensi berhasil: " + siswa.getNama());
-
-            DialogHelper.tampilkanAlert(
-                    AlertType.INFORMATION,
-                    "Absensi Berhasil",
-                    "Guru: " + guru.getNama()
-                    + "\nSiswa: " + siswa.getNama()
-                    + "\nStatus: " + statusAbsen.getValue()
-                    + "\nJumlah hadir: "
-                    + siswa.getJumlahHadir());
-
-        } catch (NumberFormatException e) {
-
-            DialogHelper.tampilkanAlert(
-                    AlertType.ERROR,
-                    "Kesalahan Input",
-                    "NPM harus berupa angka.");
-
-        } catch (DataTidakDitemukanException
-                | DataTidakValidException e) {
-
-            DialogHelper.tampilkanAlert(
-                    AlertType.ERROR,
-                    "Transaksi Gagal",
-                    e.getMessage());
-        }
+        return;
     }
 
+    try {
+
+        String hasil = sistem.prosesTransaksi(
+                kode,
+                Long.parseLong(nomor),
+                statusAbsen.getValue());
+
+        refresh();
+
+        status.setText("Absensi berhasil diproses.");
+
+        DialogHelper.tampilkanAlert(
+                AlertType.INFORMATION,
+                "Absensi Berhasil",
+                hasil);
+
+    } catch (NumberFormatException e) {
+
+        DialogHelper.tampilkanAlert(
+                AlertType.ERROR,
+                "Kesalahan Input",
+                "NPM harus berupa angka.");
+
+    } catch (DataTidakDitemukanException
+            | DataTidakValidException e) {
+
+        DialogHelper.tampilkanAlert(
+                AlertType.ERROR,
+                "Transaksi Gagal",
+                e.getMessage());
+    }
+}
     // ==========================
     // FILE I/O DAN PENYIMPANAN
     // ==========================
