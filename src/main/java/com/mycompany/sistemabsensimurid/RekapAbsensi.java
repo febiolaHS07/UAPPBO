@@ -18,6 +18,14 @@ public class RekapAbsensi {
     public void tambahRekap() {
         jumlahAbsensi++;
     }
+    
+    public int getJumlahAbsensi() {
+    return jumlahAbsensi;
+}
+
+public void setJumlahAbsensi(int jumlahAbsensi) {
+    this.jumlahAbsensi = jumlahAbsensi;
+}
 
     public void tampilkanInfo() {
         System.out.println("Rekap Absensi Sekolah");

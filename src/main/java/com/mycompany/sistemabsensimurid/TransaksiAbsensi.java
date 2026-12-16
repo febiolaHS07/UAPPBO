@@ -1,4 +1,6 @@
 package com.mycompany.sistemabsensimurid;
+import java.io.FileWriter;
+import java.io.IOException;
 
 public class TransaksiAbsensi {
     // Association: guru dan siswa diterima dari luar.
@@ -20,5 +22,21 @@ public class TransaksiAbsensi {
         System.out.println("Status : " + status);
         System.out.println("Jumlah hadir: " + siswa.getJumlahHadir() + "/16");
         System.out.println("Absensi berhasil diproses.");
+        
+        try (FileWriter penulis = new FileWriter("log_transaksi.txt", true)) {
+
+    penulis.write("Guru: " + guru.getNama()
+            + " | Siswa: " + siswa.getNama()
+            + " | NIM: " + siswa.getNim()
+            + " | Status: " + status
+            + System.lineSeparator());
+
+    penulis.close();
+
+    System.out.println("Log transaksi berhasil ditulis.");
+
+} catch (IOException e) {
+    System.out.println("Gagal menulis log: " + e.getMessage());
+}
     }
 }

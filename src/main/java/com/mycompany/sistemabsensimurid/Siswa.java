@@ -3,12 +3,14 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package com.mycompany.sistemabsensimurid;
-
+import java.io.Serializable;
 /**
  *
  * @author HYPE AMD
  */
-public abstract class Siswa {
+public abstract class Siswa implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     private String nama;
     private int nim;
     private int jumlahHadir;

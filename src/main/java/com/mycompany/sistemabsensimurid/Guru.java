@@ -3,12 +3,15 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package com.mycompany.sistemabsensimurid;
-
+import java.io.Serializable;
 /**
  *
  * @author Febiola
  */
-public class Guru {
+public class Guru implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
     private String idGuru;
     private String nama;
 

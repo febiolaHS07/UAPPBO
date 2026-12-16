@@ -1,5 +1,5 @@
 package com.mycompany.sistemabsensimurid;
-
+import java.io.*;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Scanner;
@@ -19,6 +19,107 @@ public class SistemAbsensi {
         this.dataGuru = new HashMap<>();
         this.mapSiswa = new HashMap<>();
     }
+    
+    public boolean simpanDataKeFile() {
+
+    try (FileOutputStream file =
+            new FileOutputStream("data_absensi.dat");
+
+         ObjectOutputStream output =
+            new ObjectOutputStream(file)) {
+
+        output.writeObject(daftarSiswa);
+        output.writeObject(dataGuru);
+        output.writeInt(rekapAbsensi.getJumlahAbsensi());
+
+    } catch (IOException e) {
+        System.out.println("Gagal menyimpan data: " + e.getMessage());
+        return false;
+    }
+
+    System.out.println("Data berhasil disimpan ke data_absensi.dat");
+    return true;
+}
+    
+    @SuppressWarnings("unchecked")
+public boolean muatDataDariFile() {
+
+    File file = new File("data_absensi.dat");
+
+    if (!file.exists()) {
+        System.out.println("File data belum tersedia.");
+        return false;
+    }
+
+    try (FileInputStream fileMasuk = new FileInputStream(file);
+
+         ObjectInputStream input =
+                 new ObjectInputStream(fileMasuk)) {
+
+        ArrayList<Siswa> siswaSimpan =
+                (ArrayList<Siswa>) input.readObject();
+
+        HashMap<String, Guru> guruSimpan =
+                (HashMap<String, Guru>) input.readObject();
+
+        int jumlahTransaksi = input.readInt();
+
+        HashMap<Integer, Siswa> indeksSiswa = new HashMap<>();
+
+        for (Siswa siswa : siswaSimpan) {
+            indeksSiswa.put(siswa.getNim(), siswa);
+        }
+
+        daftarSiswa.clear();
+        daftarSiswa.addAll(siswaSimpan);
+
+        dataGuru.clear();
+        dataGuru.putAll(guruSimpan);
+
+        mapSiswa.clear();
+        mapSiswa.putAll(indeksSiswa);
+
+        rekapAbsensi.setJumlahAbsensi(jumlahTransaksi);
+
+        Siswa.totalSiswaBerhasilDibuat = daftarSiswa.size();
+
+        System.out.println("Data berhasil dimuat dari data_absensi.dat");
+        System.out.println("Total siswa: " + daftarSiswa.size());
+        System.out.println("Total guru: " + dataGuru.size());
+
+        return true;
+
+    } catch (IOException | ClassNotFoundException | ClassCastException e) {
+
+        System.out.println("Gagal memuat data: " + e.getMessage());
+
+        return false;
+    }
+}
+
+public void bacaLogTransaksi() {
+
+    System.out.println("\n=== RIWAYAT TRANSAKSI ABSENSI ===");
+
+    File fileLog = new File("log_transaksi.txt");
+
+    if (!fileLog.exists()) {
+        System.out.println("Belum ada riwayat transaksi.");
+        return;
+    }
+
+    try (Scanner pembaca = new Scanner(fileLog)) {
+
+        while (pembaca.hasNextLine()) {
+            System.out.println(pembaca.nextLine());
+        }
+
+    } catch (FileNotFoundException e) {
+
+        System.out.println("Gagal membaca log: " + e.getMessage());
+
+    }
+}
 
     public void bukaSistem() {
         System.out.println("=== SISTEM ABSENSI AKADEMIK ===");
