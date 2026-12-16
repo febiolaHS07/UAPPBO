@@ -1,0 +1,19 @@
+PANDUAN PRAKTIKUM MODUL 10 – SISTEM ABSENSI MURID
+
+Gunakan JDK 21 (sesuai pom.xml asli). Project ini adalah salinan source yang direvisi, tanpa .git atau target.
+Cara aman: simpan semua file di NetBeans, backup folder project asli, ekstrak ZIP ini, lalu salin empat file berikut dari src/main/java/com/mycompany/sistemabsensimurid ke package yang sama dalam project asli: SistemAbsensi.java, SistemAbsensiMurid.java, TransaksiAbsensi.java, Siswa.java. File lainnya sama dengan kiriman. Dengan cara ini riwayat Git tetap ada. Alternatif: buka folder hasil ekstrak (yang berisi pom.xml) lewat File > Open Project, tanpa menggunakan Git dari salinan ini.
+Jalankan F6 (main sesuai pom.xml) atau Shift+F6 pada SistemAbsensiMurid.java. Java 21 wajib tersedia. Kode sudah dikompilasi dan diuji dengan javac/java 21, bukan NetBeans/Maven.
+
+URUTAN PENGUJIAN / SCREENSHOT FULL SCREEN
+1. Saat startup, screenshot informasi komponen internal (jumlah transaksi 0).
+2. Menu 2: lihat 5 siswa, screenshot daftar dan status.
+3. Menu 8: lihat 3 guru; menu 9 lalu G002 untuk pencarian guru.
+4. Menu 10, masukkan G001, 1001, Hadir. Andi Pratama menjadi 15/16.
+5. Menu 11: rekap menjadi 1. Menu 5, 1001 untuk verifikasi kehadiran yang sama.
+6. Menu 10, G999 untuk uji gagal. Menu 10, G001, 1001, Asal untuk uji status salah. Menu 11 tetap 1.
+7. Menu 0 untuk keluar.
+Gunakan screenshot asli NetBeans secara full screen. Isikan nama, NPM, kelas, dan link repositori dalam laporan, lalu ubah nama file.
+
+GIT: jalankan git status, git remote -v, git branch --show-current. ZIP asli memiliki dua URL push origin; verifikasi tujuan dan kepemilikan sebelum push. Jangan push ke repositori yang bukan milik/izin lu. Tambahkan file Java dengan git add src/main/java dan commit dengan pesan "Tugas Praktikum Modul 10". Push hanya ke URL yang telah diverifikasi, sesuai branch yang aktif.
+
+CATATAN: menu lama tetap tersedia, tetapi menu 1 dan 4 sekarang sama-sama menyimpan siswa ke ArrayList dan indeks HashMap agar data tidak terpisah. Lima data contoh berasal dari Modul 9; tiga guru adalah data contoh. Hanya status Hadir menambah jumlah hadir; Izin/Sakit/Alpa dicetak dan dihitung sebagai transaksi. Data hanya di memori, tidak ada pencatatan tanggal atau pencegahan absensi ganda per hari. Rekap menghitung transaksi selama sesi. File root SiswaInternational.java yang usang dan bukan bagian src tidak disertakan dalam salinan bersih; jangan hapus file lama hanya untuk revisi ini.
