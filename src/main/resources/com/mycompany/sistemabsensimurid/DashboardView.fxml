@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mycompany.sistemabsensimurid.DashboardController"
+            prefWidth="1000" prefHeight="680">
+
+    <top>
+        <HBox spacing="10" alignment="CENTER_LEFT"
+              style="-fx-background-color: #315b83; -fx-padding: 15;">
+
+            <Label text="SISTEM ABSENSI MURID"
+                   style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: white;"/>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <Button text="Simpan Data"
+                    onAction="#handleSimpan"/>
+
+            <Button text="Muat Data"
+                    onAction="#handleMuat"/>
+
+            <Button text="Logout"
+                    onAction="#handleLogout"/>
+        </HBox>
+    </top>
+
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+
+            <!-- TAB 1: DATA SISWA -->
+            <Tab text="Data Siswa">
+
+                <HBox spacing="20" style="-fx-padding: 20;">
+
+                    <ScrollPane fitToWidth="true"
+                                prefWidth="350">
+
+                        <VBox spacing="8"
+                              style="-fx-padding: 10;">
+
+                            <Label text="FORM DATA SISWA"
+                                   style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+
+                            <Label text="Jenis Siswa"/>
+                            <ComboBox fx:id="jenis"
+                                      promptText="Pilih jenis siswa"
+                                      maxWidth="Infinity"/>
+
+                            <Label text="Nama Lengkap"/>
+                            <TextField fx:id="nama"
+                                       promptText="Masukkan nama"/>
+
+                            <Label text="NPM"/>
+                            <TextField fx:id="npm"
+                                       promptText="10 digit angka"/>
+
+                            <Label text="Jumlah Hadir"/>
+                            <TextField fx:id="hadir"
+                                       promptText="0 - 16"
+                                       onKeyPressed="#handleEnter"/>
+
+                            <Label text="Mata Kuliah"/>
+                            <TextField fx:id="mataKuliah"
+                                       promptText="Masukkan mata kuliah"/>
+
+                            <Label text="Tanggal Daftar"/>
+                            <DatePicker fx:id="tanggalDaftar"
+                                        editable="false"
+                                        maxWidth="Infinity"/>
+
+                            <Label text="Catatan"/>
+                            <TextArea fx:id="catatan"
+                                      prefRowCount="2"
+                                      wrapText="true"/>
+
+                            <CheckBox fx:id="konfirmasiData"
+                                      text="Data yang dimasukkan sudah benar"
+                                      wrapText="true"/>
+
+                            <Label fx:id="errorSiswa"
+                                   wrapText="true"
+                                   style="-fx-text-fill: red;"/>
+
+                            <HBox spacing="10">
+
+                                <Button fx:id="btnTambahSiswa"
+                                        text="Tambah Siswa"
+                                        onAction="#handleAksiSiswa"/>
+
+                                <Button fx:id="btnResetSiswa"
+                                        text="Reset"
+                                        onAction="#handleAksiSiswa"/>
+
+                            </HBox>
+                        </VBox>
+                    </ScrollPane>
+
+                    <VBox spacing="10" HBox.hgrow="ALWAYS">
+
+                        <Label text="DAFTAR SISWA"
+                               style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+
+                        <HBox spacing="8">
+
+                            <TextField fx:id="pencarian"
+                                       promptText="Cari nama atau NPM"
+                                       onKeyReleased="#handleLiveSearch"
+                                       HBox.hgrow="ALWAYS"/>
+
+                            <Button text="Cari NPM"
+                                    onAction="#handleCariDialog"/>
+
+                        </HBox>
+
+                        <ListView fx:id="listSiswa"
+                                  onMouseClicked="#handleKlikSiswa"
+                                  VBox.vgrow="ALWAYS"/>
+
+                        <Label text="Klik dua kali untuk melihat detail siswa."/>
+
+                    </VBox>
+                </HBox>
+            </Tab>
+
+            <!-- TAB 2: DATA GURU -->
+            <Tab text="Data Guru">
+
+                <HBox spacing="20" style="-fx-padding: 20;">
+
+                    <VBox spacing="10" prefWidth="300">
+
+                        <Label text="FORM DATA GURU"
+                               style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+
+                        <Label text="Kode Guru"/>
+                        <TextField fx:id="kodeGuru"
+                                   promptText="Masukkan kode guru"/>
+
+                        <Label text="Nama Guru"/>
+                        <TextField fx:id="namaGuru"
+                                   promptText="Masukkan nama guru"/>
+
+                        <Button text="Tambah Guru"
+                                onAction="#handleTambahGuru"/>
+
+                    </VBox>
+
+                    <VBox spacing="10" HBox.hgrow="ALWAYS">
+
+                        <Label text="DAFTAR GURU"
+                               style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+
+                        <TextArea fx:id="daftarGuru"
+                                  editable="false"
+                                  VBox.vgrow="ALWAYS"/>
+
+                    </VBox>
+
+                </HBox>
+            </Tab>
+
+            <!-- TAB 3: ABSENSI -->
+            <Tab text="Absensi dan Log">
+
+                <VBox spacing="12" style="-fx-padding: 20;">
+
+                    <Label text="TRANSAKSI ABSENSI"
+                           style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+
+                    <GridPane hgap="10" vgap="10">
+
+                        <Label text="Kode Guru"
+                               GridPane.rowIndex="0"
+                               GridPane.columnIndex="0"/>
+
+                        <TextField fx:id="guruAbsen"
+                                   GridPane.rowIndex="0"
+                                   GridPane.columnIndex="1"/>
+
+                        <Label text="NPM Siswa"
+                               GridPane.rowIndex="1"
+                               GridPane.columnIndex="0"/>
+
+                        <TextField fx:id="siswaAbsen"
+                                   GridPane.rowIndex="1"
+                                   GridPane.columnIndex="1"/>
+
+                        <Label text="Status"
+                               GridPane.rowIndex="2"
+                               GridPane.columnIndex="0"/>
+
+                        <ComboBox fx:id="statusAbsen"
+                                  GridPane.rowIndex="2"
+                                  GridPane.columnIndex="1"/>
+
+                        <Button text="Proses Absensi"
+                                onAction="#handleAbsensi"
+                                GridPane.rowIndex="3"
+                                GridPane.columnIndex="1"/>
+
+                    </GridPane>
+
+                    <Separator/>
+
+                    <Label text="RIWAYAT TRANSAKSI"/>
+
+                    <TextArea fx:id="logTransaksi"
+                              editable="false"
+                              wrapText="true"
+                              VBox.vgrow="ALWAYS"/>
+
+                    <Button text="Refresh Log"
+                            onAction="#handleRefreshLog"/>
+
+                </VBox>
+            </Tab>
+        </TabPane>
+    </center>
+
+    <bottom>
+
+        <VBox spacing="5"
+              style="-fx-padding: 10; -fx-background-color: #e4eaf0;">
+
+            <Label fx:id="statistik" text="Statistik"/>
+            <Label fx:id="status" text="Siap digunakan."/>
+
+        </VBox>
+
+    </bottom>
+
+</BorderPane>

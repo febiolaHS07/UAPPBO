@@ -136,6 +136,14 @@ public int getJumlahTransaksi() {
     return rekapAbsensi.getJumlahAbsensi();
 }
 
+public boolean isNpmTerdaftar(long npm) {
+    return mapSiswa.containsKey(npm);
+}
+
+public ArrayList<Siswa> getDaftarSiswaGUI() {
+    return new ArrayList<>(daftarSiswa);
+}
+
 public String getSemuaSiswaTeks() {
     return cariSiswaLiveTeks("");
 }

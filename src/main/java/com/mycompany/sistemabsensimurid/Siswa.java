@@ -4,6 +4,7 @@
  */
 package com.mycompany.sistemabsensimurid;
 import java.io.Serializable;
+import java.time.LocalDate;
 /**
  *
  * @author HYPE AMD
@@ -15,6 +16,8 @@ public abstract class Siswa implements Serializable {
     private String nama;
     private long nim;
     private int jumlahHadir;
+    private LocalDate tanggalDaftar;
+private String catatan;
 
     public static final int TOTAL_PERTEMUAN = 16;
     public static int totalSiswaBerhasilDibuat = 0;
@@ -59,6 +62,29 @@ public abstract class Siswa implements Serializable {
     public double getPersentaseKehadiran() {
         return ((double) jumlahHadir / TOTAL_PERTEMUAN) * 100;
     }
+    
+    public LocalDate getTanggalDaftar() {
+    return tanggalDaftar;
+}
+
+public void setTanggalDaftar(LocalDate tanggalDaftar) {
+    this.tanggalDaftar = tanggalDaftar;
+}
+
+public String getCatatan() {
+    return catatan == null ? "-" : catatan;
+}
+
+public void setCatatan(String catatan) {
+    this.catatan = catatan;
+}
+
+public String getDetailTeks() {
+    return getInfoTeks()
+            + "\nTanggal daftar: "
+            + (tanggalDaftar == null ? "-" : tanggalDaftar)
+            + "\nCatatan: " + getCatatan();
+}
 
     // Method untuk menampilkan data ke GUI
     public String getInfoTeks() {
