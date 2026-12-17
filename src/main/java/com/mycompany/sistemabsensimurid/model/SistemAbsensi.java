@@ -157,6 +157,14 @@ public int getJumlahTransaksi() {
     return rekapAbsensi.getJumlahAbsensi();
 }
 
+public void hapusSiswa(long npm)
+        throws DataTidakDitemukanException {
+
+    Siswa siswa = cariSiswa(npm);
+
+    daftarSiswa.remove(siswa);
+    mapSiswa.remove(npm);
+}
 public boolean isNpmTerdaftar(long npm) {
     return mapSiswa.containsKey(npm);
 }

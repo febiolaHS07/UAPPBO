@@ -121,6 +121,10 @@
                                   VBox.vgrow="ALWAYS"/>
 
                         <Label text="Klik dua kali untuk melihat detail siswa."/>
+                        <Button text="Hapus Siswa"
+        onAction="#handleHapusSiswa"
+        style="-fx-background-color: #dc2626;
+               -fx-text-fill: white;"/>
 
                     </VBox>
                 </HBox>

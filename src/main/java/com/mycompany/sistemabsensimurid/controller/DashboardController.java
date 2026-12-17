@@ -277,6 +277,44 @@ private void tambahSiswa() {
             }
         }
     }
+    @FXML
+private void handleHapusSiswa() {
+
+    Siswa siswa = listSiswa.getSelectionModel()
+            .getSelectedItem();
+
+    if (siswa == null) {
+        DialogHelper.tampilkanAlert(
+                AlertType.WARNING,
+                "Peringatan",
+                "Pilih siswa yang ingin dihapus.");
+        return;
+    }
+
+    if (DialogHelper.konfirmasi(
+            "Konfirmasi Hapus",
+            "Hapus siswa " + siswa.getNama() + "?")) {
+
+        try {
+            sistem.hapusSiswa(siswa.getNim());
+
+            refresh();
+
+            status.setText("Siswa berhasil dihapus.");
+
+            DialogHelper.tampilkanAlert(
+                    AlertType.INFORMATION,
+                    "Berhasil",
+                    "Data siswa berhasil dihapus.");
+
+        } catch (DataTidakDitemukanException e) {
+            DialogHelper.tampilkanAlert(
+                    AlertType.ERROR,
+                    "Gagal",
+                    e.getMessage());
+        }
+    }
+}
 
     // ==========================
     // TEXT INPUT DIALOG
